@@ -1,0 +1,31 @@
+
+Sales Invoice Item Revenue Calculation
+
+
+
+function calculate_revenue(frm, cdt, cdn) {
+    let row = locals[cdt][cdn];
+
+    if (row.amount && row.custom_revenue_ != null) {
+        frappe.model.set_value(cdt, cdn, "custom_revenue_amount", (row.amount * row.custom_revenue_) / 100);
+    } else {
+        frappe.model.set_value(cdt, cdn, "custom_revenue_amount", 0);
+    }
+}
+
+frappe.ui.form.on('Sales Invoice Item', {
+    custom_revenue_: calculate_revenue,
+    amount: calculate_revenue
+});
+
+frappe.ui.form.on('Sales Invoice', {
+    refresh: function(frm) {
+        frm.doc.items.forEach(row => {
+            if (row.amount && row.custom_revenue_ != null) {
+                frappe.model.set_value(row.doctype, row.name, "custom_revenue_amount", (row.amount * row.custom_revenue_) / 100);
+            } else {
+                frappe.model.set_value(row.doctype, row.name, "custom_revenue_amount", 0);
+            }
+        });
+    }
+});
